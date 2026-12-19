@@ -19,7 +19,7 @@ const inter = Inter({
   display: "swap",
 });
 
-const DEFAULT_TITLE = "Kuis Cita-Cita & Minat Bakat Siswa Gratis | EduCorner";
+const DEFAULT_TITLE = "EduCorner - Kuis Cita-Cita & Minat Bakat Siswa Gratis";
 const DEFAULT_DESCRIPTION =
   "Temukan cita-cita dan profesi impianmu lewat kuis MBTI 32 soal gratis untuk siswa SD, SMP, dan SMA. Lengkap dengan tokoh inspiratif dan unduh hasil PDF.";
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_ID || "G-4NHC90DSH0";

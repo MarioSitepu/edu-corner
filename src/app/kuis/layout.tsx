@@ -13,7 +13,7 @@ import {
 
 const KUIS_TITLE = "Kuis Cita-Cita Online Gratis (32 Soal MBTI)";
 const KUIS_DESCRIPTION =
-  "Ikuti kuis cita-cita MBTI gratis 32 soal untuk siswa SD, SMP, dan SMA. Dapatkan 3 rekomendasi profesi impian, tokoh inspiratif, dan unduh hasil PDF.";
+  "Ikuti tes dan kuis cita-cita MBTI gratis 32 soal untuk siswa SD, SMP, dan SMA. Dapatkan 3 rekomendasi profesi impian, tokoh inspiratif, dan unduh hasil PDF.";
 
 export const metadata: Metadata = {
   title: KUIS_TITLE,

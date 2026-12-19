@@ -129,7 +129,7 @@ const homeStructuredData = {
       "@type": "WebPage",
       "@id": `${SITE_URL}/#webpage`,
       url: SITE_URL,
-      name: "Kuis Cita-Cita & Minat Bakat Siswa Gratis | EduCorner",
+      name: "EduCorner - Kuis Cita-Cita & Minat Bakat Siswa Gratis",
       description:
         "Temukan cita-cita dan profesi impianmu lewat kuis MBTI 32 soal gratis untuk siswa SD, SMP, dan SMA. Lengkap dengan tokoh inspiratif dan unduh hasil PDF.",
       inLanguage: SITE_LANG,

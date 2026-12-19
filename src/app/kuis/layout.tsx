@@ -1,70 +1,129 @@
-import { Metadata } from 'next';
+import type { Metadata } from "next";
+import StructuredData from "@/components/StructuredData";
+import {
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_PATH,
+  OG_IMAGE_WIDTH,
+  SITE_FULL_NAME,
+  SITE_LANG,
+  SITE_LOCALE,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/site";
 
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://educorner.my.id';
+const KUIS_TITLE = "Kuis Cita-Cita Online Gratis (32 Soal MBTI)";
+const KUIS_DESCRIPTION =
+  "Ikuti kuis cita-cita MBTI gratis 32 soal untuk siswa SD, SMP, dan SMA. Dapatkan 3 rekomendasi profesi impian, tokoh inspiratif, dan unduh hasil PDF.";
 
 export const metadata: Metadata = {
-  title: 'Kuis Cita-Cita - Temukan Profesi Impianmu',
-  description: 'Ikuti kuis interaktif untuk menemukan profesi yang cocok dengan kepribadian dan minatmu. Dapatkan rekomendasi cita-cita berdasarkan jawabanmu. Gratis dan mudah digunakan untuk siswa SD, SMP, dan SMA.',
+  title: KUIS_TITLE,
+  description: KUIS_DESCRIPTION,
   keywords: [
-    'kuis cita-cita',
-    'tes profesi',
-    'tes karir',
-    'kuis profesi impian',
-    'tes kepribadian karir',
-    'rekomendasi profesi',
-    'cari cita-cita',
-    'tes minat bakat',
-    'kuis karir siswa',
-    'tes cita-cita online',
-    'bimbingan karir siswa',
-    'platform pendidikan Indonesia'
+    "kuis cita-cita online",
+    "tes minat bakat gratis",
+    "kuis MBTI 32 soal",
+    "tes profesi siswa",
+    "rekomendasi karir SD SMP SMA",
+    "EduCorner",
   ],
+  alternates: {
+    canonical: "/kuis",
+  },
   openGraph: {
-    title: 'Kuis Cita-Cita - Temukan Profesi Impianmu | EduCorner: SahabatMimpi',
-    description: 'Ikuti kuis interaktif untuk menemukan profesi yang cocok dengan kepribadian dan minatmu. Gratis dan mudah digunakan.',
-    url: `${baseUrl}/kuis`,
-    type: 'website',
-    locale: 'id_ID',
-    siteName: 'EduCorner: SahabatMimpi',
+    title: `${KUIS_TITLE} | ${SITE_NAME}`,
+    description: KUIS_DESCRIPTION,
+    url: `${SITE_URL}/kuis`,
+    type: "website",
+    locale: SITE_LOCALE,
+    siteName: SITE_FULL_NAME,
     images: [
       {
-        url: `${baseUrl}/logo.webp`,
-        width: 1200,
-        height: 630,
-        alt: 'Kuis Cita-Cita - EduCorner: SahabatMimpi',
-        type: 'image/webp',
+        url: OG_IMAGE_PATH,
+        width: OG_IMAGE_WIDTH,
+        height: OG_IMAGE_HEIGHT,
+        alt: `${KUIS_TITLE} - ${SITE_FULL_NAME}`,
+        type: "image/png",
       },
     ],
   },
   twitter: {
-    card: 'summary_large_image',
-    title: 'Kuis Cita-Cita - Temukan Profesi Impianmu',
-    description: 'Ikuti kuis interaktif untuk menemukan profesi yang cocok dengan kepribadian dan minatmu.',
+    card: "summary_large_image",
+    title: `${KUIS_TITLE} | ${SITE_NAME}`,
+    description: KUIS_DESCRIPTION,
     images: [
       {
-        url: `${baseUrl}/logo.webp`,
-        alt: 'Kuis Cita-Cita - EduCorner: SahabatMimpi',
-      }
+        url: OG_IMAGE_PATH,
+        alt: `${KUIS_TITLE} - ${SITE_FULL_NAME}`,
+      },
     ],
-    creator: '@educorner',
   },
-  alternates: {
-    canonical: `${baseUrl}/kuis`,
-    languages: {
-      'id-ID': `${baseUrl}/kuis`,
+  category: "education",
+};
+
+const kuisStructuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${SITE_URL}/kuis#webpage`,
+      url: `${SITE_URL}/kuis`,
+      name: `${KUIS_TITLE} | ${SITE_NAME}`,
+      description: KUIS_DESCRIPTION,
+      inLanguage: SITE_LANG,
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      breadcrumb: { "@id": `${SITE_URL}/kuis#breadcrumb` },
     },
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${SITE_URL}/kuis#breadcrumb`,
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Beranda",
+          item: SITE_URL,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Kuis Cita-Cita",
+          item: `${SITE_URL}/kuis`,
+        },
+      ],
     },
-  },
-  category: 'education',
+    {
+      "@type": "LearningResource",
+      "@id": `${SITE_URL}/kuis#quiz`,
+      name: KUIS_TITLE,
+      description: KUIS_DESCRIPTION,
+      url: `${SITE_URL}/kuis`,
+      learningResourceType: "Quiz",
+      educationalUse: "self assessment",
+      isAccessibleForFree: true,
+      inLanguage: SITE_LANG,
+      timeRequired: "PT10M",
+      educationalLevel: ["SD", "SMP", "SMA"],
+      audience: {
+        "@type": "EducationalAudience",
+        educationalRole: "student",
+      },
+      about: {
+        "@type": "Thing",
+        name: "Bimbingan Karir dan Eksplorasi Cita-Cita Siswa",
+      },
+      provider: {
+        "@type": "Organization",
+        "@id": `${SITE_URL}/#organization`,
+        name: SITE_FULL_NAME,
+        url: SITE_URL,
+      },
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "IDR",
+      },
+    },
+  ],
 };
 
 export default function KuisLayout({
@@ -72,5 +131,10 @@ export default function KuisLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  return (
+    <>
+      <StructuredData data={kuisStructuredData} />
+      {children}
+    </>
+  );
 }

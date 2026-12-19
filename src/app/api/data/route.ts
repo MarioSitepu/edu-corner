@@ -1,23 +1,33 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
+import { verifyAdminRequest } from '@/lib/admin-auth';
 
-// CORS headers helper
+// Force dynamic rendering untuk data pribadi
+export const dynamic = 'force-dynamic';
+
+// Security & cache headers (tanpa wildcard CORS)
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  'Cache-Control': 'no-store, no-cache, must-revalidate',
 };
 
-// Handle OPTIONS request for CORS preflight
+// Handle OPTIONS request
 export async function OPTIONS() {
   return new NextResponse(null, {
-    status: 200,
+    status: 204,
     headers: corsHeaders,
   });
 }
 
-// GET - Ambil semua data
-export async function GET() {
+// GET - Ambil semua data (khusus admin terautentikasi)
+export async function GET(request: NextRequest) {
+  const auth = await verifyAdminRequest(request);
+  if (!auth.authenticated) {
+    return NextResponse.json(
+      { success: false, error: 'Unauthorized' },
+      { status: 401, headers: corsHeaders }
+    );
+  }
+
   try {
     // Cek koneksi database terlebih dahulu
     if (!process.env.DATABASE_URL) {

@@ -4,8 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import StructuredData from "@/components/StructuredData";
-import logoWebp from "../logo.webp";
+import { saveLocalHistory } from "@/lib/local-history";
 
 interface QuizResult {
   nama: string;
@@ -875,18 +874,31 @@ export default function KuisPage() {
 
     console.log('Menyimpan hasil kuis:', result);
 
-    // Set state saja, tidak simpan ke localStorage
     setSavedResult(result);
 
-    // Simpan ke database dengan data lengkap
+    // Format topCareers untuk disimpan ke perangkat lokal & database
+    const topCareersFormatted = topCareersData.map((item, index) => ({
+      position: index + 1, // Posisi 1, 2, 3
+      name: item.data.name,
+      matchPercent: Math.round((item.score / 4) * 100),
+      score: item.score
+    }));
+
+    // Simpan riwayat pribadi hanya di browser perangkat ini
+    saveLocalHistory({
+      nama: result.nama,
+      karakter: result.karakter,
+      mbtiCode: mbtiCodeValue,
+      topCareers: topCareersFormatted.map(({ position, name, matchPercent }) => ({
+        position,
+        name,
+        matchPercent,
+      })),
+      createdAt: result.timestamp,
+    });
+
+    // Simpan ke database dengan data lengkap untuk dashboard guru/admin
     try {
-      // Format topCareers untuk disimpan ke database - hanya 3 posisi cita-cita dengan kecocokan
-      const topCareersFormatted = topCareersData.map((item, index) => ({
-        position: index + 1, // Posisi 1, 2, 3
-        name: item.data.name,
-        matchPercent: Math.round((item.score / 4) * 100),
-        score: item.score
-      }));
 
       // Log data yang akan dikirim
       const dataToSend = {
@@ -1472,74 +1484,11 @@ export default function KuisPage() {
     const displayKarakter = savedResult?.karakter || karakter;
 
 
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://educorner.my.id';
-
-    const breadcrumbStructuredData = {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "Beranda",
-          "item": baseUrl
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "Kuis Cita-Cita",
-          "item": `${baseUrl}/kuis`
-        }
-      ]
-    };
-
-    const quizStructuredData = {
-      "@context": "https://schema.org",
-      "@type": "Quiz",
-      "name": "Kuis Cita-Cita - Temukan Profesi Impianmu",
-      "description": "Ikuti kuis interaktif untuk menemukan profesi yang cocok dengan kepribadian dan minatmu. Dapatkan rekomendasi cita-cita berdasarkan jawabanmu.",
-      "url": `${baseUrl}/kuis`,
-      "educationalUse": "assessment",
-      "learningResourceType": "Quiz",
-      "inLanguage": "id-ID",
-      "audience": {
-        "@type": "EducationalAudience",
-        "educationalRole": "student",
-        "audienceType": "Student"
-      },
-      "about": {
-        "@type": "Thing",
-        "name": "Career Guidance",
-        "description": "Bimbingan karir untuk siswa"
-      },
-      "teaches": "Career exploration and self-discovery",
-      "timeRequired": "PT10M",
-      "educationalLevel": {
-        "@type": "DefinedTerm",
-        "name": "Elementary, Middle School, High School"
-      },
-      "provider": {
-        "@type": "Organization",
-        "name": "EduCorner",
-        "alternateName": "edu corner",
-        "url": baseUrl
-      },
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": "4.8",
-        "ratingCount": "50",
-        "bestRating": "5",
-        "worstRating": "1"
-      }
-    };
-
     return (
       <>
-        <StructuredData data={breadcrumbStructuredData} />
-        <StructuredData data={quizStructuredData} />
         <div className="min-h-screen bg-gradient-to-br from-[#FFE8EC] via-[#FFF5F7] to-[#FFE8EC] flex flex-col relative overflow-x-hidden">
           {/* Decorative Background */}
-          <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
             <div className="absolute top-10 left-10 w-64 h-64 bg-[#FFB6C1] rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse-slow"></div>
             <div className="absolute bottom-10 right-10 w-64 h-64 bg-[#FFD4E5] rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse-slow" style={{ animationDelay: '1s' }}></div>
 
@@ -1552,28 +1501,28 @@ export default function KuisPage() {
           <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-custom border-b border-[#FCE7F3]/50 px-4 sm:px-6 md:px-10 lg:px-16 py-2 md:py-3 shadow-sm">
             <div className="flex items-center gap-2 sm:gap-3">
               <div
-                className="p-1.5 sm:p-2 rounded-lg transition-all duration-300"
+                className="shrink-0 p-1.5 sm:p-2 rounded-lg transition-all duration-300"
                 style={{
                   boxShadow: '0px 4px 30px -4px rgba(255, 77, 109, 0.2), 0px 0px 20px rgba(255, 77, 109, 0.1)',
                   background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 240, 243, 0.9) 100%)'
                 }}
               >
                 <Image
-                  src={logoWebp}
-                  alt="Logo EduCorner: SahabatMimpi"
-                  width={32}
-                  height={32}
+                  src="/icons/logo-72.webp"
+                  alt=""
+                  width={36}
+                  height={36}
                   className="w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9"
-                  priority
                 />
               </div>
               <div className="flex flex-col">
-                <h1
+                <Link
+                  href="/"
                   className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold bg-gradient-to-r from-[#FF4D6D] to-[#FF6B8A] bg-clip-text text-transparent leading-[1.42] tracking-[-0.02em]"
                   style={{ fontFamily: 'Inter, sans-serif' }}
                 >
                   EduCorner: SahabatMimpi
-                </h1>
+                </Link>
                 <p className="text-xs sm:text-sm text-[#666666]" style={{ fontFamily: 'Inter, sans-serif' }}>
                   Temukan potensi diri dan wujudkan mimpi langkah demi langkah.
                 </p>
@@ -1582,7 +1531,7 @@ export default function KuisPage() {
           </header>
 
           {/* Main Content */}
-          <div className="flex-1 flex items-center justify-center px-4 py-8 pb-24">
+          <main className="flex-1 flex items-center justify-center px-4 py-8 pb-24">
             <div className="max-w-2xl w-full bg-white rounded-3xl shadow-2xl overflow-hidden animate-scale-in relative z-10">
               {/* Header dengan Avatar */}
               <div className="bg-gradient-to-br from-[#FFE8EC] to-[#FFF0F3] px-8 py-10 text-center relative">
@@ -1643,9 +1592,9 @@ export default function KuisPage() {
                     </div>
                   )}
 
-                  <h2 className="text-2xl md:text-3xl font-bold text-[#2D2D2D] mb-4">
+                  <h1 className="text-2xl md:text-3xl font-bold text-[#2D2D2D] mb-4">
                     🌟 Pekerjaan Masa Depan yang Cocok: 🌟
-                  </h2>
+                  </h1>
                 </div>
               </div>
 
@@ -1665,7 +1614,7 @@ export default function KuisPage() {
                           <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
                             <span className="text-3xl sm:text-4xl shrink-0" suppressHydrationWarning>{career.icon}</span>
                             <div className="min-w-0 flex-1">
-                              <h3 className="text-lg sm:text-xl font-bold text-[#2D2D2D] break-words">{career.name}</h3>
+                              <h2 className="text-lg sm:text-xl font-bold text-[#2D2D2D] break-words">{career.name}</h2>
                               <p className="text-xs sm:text-sm text-[#666666]">Posisi #{index + 1}</p>
                             </div>
                           </div>
@@ -1741,8 +1690,9 @@ export default function KuisPage() {
                                       <div className="aspect-square relative bg-gradient-to-br from-pink-50 to-pink-100">
                                         <Image
                                           src={`/tokoh/${slug}.jpg`}
-                                          alt={tokoh}
+                                          alt={`Foto tokoh inspiratif ${tokoh}`}
                                           fill
+                                          sizes="200px"
                                           className="object-cover"
                                           onError={(e) => {
                                             const target = e.target as HTMLImageElement;
@@ -1802,9 +1752,9 @@ export default function KuisPage() {
                         <span className="text-2xl" suppressHydrationWarning>💡</span>
                       </div>
                       <div>
-                        <h3 className="text-xl font-bold text-[#2D2D2D] mb-2">
+                        <h2 className="text-xl font-bold text-[#2D2D2D] mb-2">
                           Mengenal {hasilCitaCita} Hebat
-                        </h3>
+                        </h2>
                         {!isExpanded && (
                           <button
                             onClick={handleToggleExpand}
@@ -1918,7 +1868,7 @@ export default function KuisPage() {
                 </div>
               </div>
             </div>
-          </div>
+          </main>
 
           {/* Footer */}
           <footer
@@ -1948,7 +1898,7 @@ export default function KuisPage() {
       <>
         <div className="min-h-screen bg-gradient-to-br from-[#FFF0F3] via-[#FFF5F7] to-[#FFF0F3] relative overflow-x-hidden overflow-y-auto">
           {/* Decorative Background Elements - sama seperti page.tsx */}
-          <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
             <div className="absolute top-20 left-10 w-72 h-72 bg-[#FFB6C1] rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse-slow"></div>
             <div className="absolute top-40 right-10 w-72 h-72 bg-[#DCFCE7] rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse-slow" style={{ animationDelay: '1s' }}></div>
             <div className="absolute -bottom-32 left-1/2 w-96 h-96 bg-[#FFE4E9] rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse-slow" style={{ animationDelay: '2s' }}></div>
@@ -1964,28 +1914,28 @@ export default function KuisPage() {
           <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-custom border-b border-[#FCE7F3]/50 px-4 sm:px-6 md:px-10 lg:px-16 py-2 md:py-3 shadow-sm">
             <div className="flex items-center gap-2 sm:gap-3">
               <div
-                className="p-1.5 sm:p-2 rounded-lg transition-all duration-300"
+                className="shrink-0 p-1.5 sm:p-2 rounded-lg transition-all duration-300"
                 style={{
                   boxShadow: '0px 4px 30px -4px rgba(255, 77, 109, 0.2), 0px 0px 20px rgba(255, 77, 109, 0.1)',
                   background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 240, 243, 0.9) 100%)'
                 }}
               >
                 <Image
-                  src={logoWebp}
-                  alt="Logo EduCorner: SahabatMimpi"
-                  width={32}
-                  height={32}
+                  src="/icons/logo-72.webp"
+                  alt=""
+                  width={36}
+                  height={36}
                   className="w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9"
-                  priority
                 />
               </div>
               <div className="flex flex-col">
-                <h1
+                <Link
+                  href="/"
                   className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold bg-gradient-to-r from-[#FF4D6D] to-[#FF6B8A] bg-clip-text text-transparent leading-[1.42] tracking-[-0.02em]"
                   style={{ fontFamily: 'Inter, sans-serif' }}
                 >
                   EduCorner: SahabatMimpi
-                </h1>
+                </Link>
                 <p className="text-xs sm:text-sm text-[#666666]" style={{ fontFamily: 'Inter, sans-serif' }}>Temukan potensi diri dan wujudkan mimpi langkah demi langkah.</p>
               </div>
             </div>
@@ -2047,9 +1997,9 @@ export default function KuisPage() {
             </div>
           </div>
 
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-[#2D2D2D] mb-4 sm:mb-6 md:mb-8 text-center leading-tight px-2" style={{ fontFamily: 'Inter, sans-serif' }}>
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-[#2D2D2D] mb-4 sm:mb-6 md:mb-8 text-center leading-tight px-2" style={{ fontFamily: 'Inter, sans-serif' }}>
             {question.question}
-          </h2>
+          </h1>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 md:gap-6">
             {question.options.map((option: any, index: number) => (
@@ -2152,45 +2102,51 @@ export default function KuisPage() {
 return (
   <>
     <div className="min-h-screen bg-gradient-to-br from-[#FFF0F3] via-[#FFF5F7] to-[#FFF0F3] relative overflow-hidden">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-[#E11D48] focus:text-white focus:font-semibold focus:px-4 focus:py-2.5 focus:rounded-xl focus:shadow-lg"
+      >
+        Lewati ke konten utama
+      </a>
       {/* Decorative Background Elements - sama seperti page.tsx */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
         <div className="absolute top-20 left-10 w-72 h-72 bg-[#FFB6C1] rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse-slow"></div>
         <div className="absolute top-40 right-10 w-72 h-72 bg-[#DCFCE7] rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse-slow" style={{ animationDelay: '1s' }}></div>
         <div className="absolute -bottom-32 left-1/2 w-96 h-96 bg-[#FFE4E9] rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse-slow" style={{ animationDelay: '2s' }}></div>
 
         {/* Fun Floating Shapes */}
-        <div className="absolute top-[10%] left-[8%] text-5xl opacity-30 animate-pulse" style={{ animationDuration: '2s' }} suppressHydrationWarning>⭐</div>
-        <div className="absolute top-[15%] right-[12%] text-5xl opacity-30 animate-bounce" style={{ animationDuration: '3s', animationDelay: '0.5s' }} suppressHydrationWarning>🚀</div>
-        <div className="absolute bottom-[20%] left-[10%] text-5xl opacity-30 animate-pulse" style={{ animationDuration: '3.5s', animationDelay: '1s' }} suppressHydrationWarning>🚙</div>
-        <div className="absolute bottom-[15%] right-[15%] text-5xl opacity-30 animate-bounce" style={{ animationDuration: '3s' }} suppressHydrationWarning>✏️</div>
+        <div className="absolute top-[10%] left-[8%] text-5xl opacity-30 motion-safe:animate-pulse" style={{ animationDuration: '2s' }} suppressHydrationWarning>⭐</div>
+        <div className="absolute top-[15%] right-[12%] text-5xl opacity-30 motion-safe:animate-bounce" style={{ animationDuration: '3s', animationDelay: '0.5s' }} suppressHydrationWarning>🚀</div>
+        <div className="absolute bottom-[20%] left-[10%] text-5xl opacity-30 motion-safe:animate-pulse" style={{ animationDuration: '3.5s', animationDelay: '1s' }} suppressHydrationWarning>🚙</div>
+        <div className="absolute bottom-[15%] right-[15%] text-5xl opacity-30 motion-safe:animate-bounce" style={{ animationDuration: '3s' }} suppressHydrationWarning>✏️</div>
       </div>
 
       {/* Header - sama seperti page.tsx */}
       <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-custom border-b border-[#FCE7F3]/50 px-4 sm:px-6 md:px-10 lg:px-16 py-2 md:py-3 shadow-sm">
         <div className="flex items-center gap-2 sm:gap-3">
           <div
-            className="p-1.5 sm:p-2 rounded-lg transition-all duration-300"
+            className="shrink-0 p-1.5 sm:p-2 rounded-lg transition-all duration-300"
             style={{
               boxShadow: '0px 4px 30px -4px rgba(255, 77, 109, 0.2), 0px 0px 20px rgba(255, 77, 109, 0.1)',
               background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 240, 243, 0.9) 100%)'
             }}
           >
             <Image
-              src={logoWebp}
-              alt="Logo EduCorner: SahabatMimpi"
-              width={32}
-              height={32}
+              src="/icons/logo-72.webp"
+              alt=""
+              width={36}
+              height={36}
               className="w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9"
-              priority
             />
           </div>
           <div className="flex flex-col">
-            <h1
+            <Link
+              href="/"
               className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold bg-gradient-to-r from-[#FF4D6D] to-[#FF6B8A] bg-clip-text text-transparent leading-[1.42] tracking-[-0.02em]"
               style={{ fontFamily: 'Inter, sans-serif' }}
             >
               EduCorner: SahabatMimpi
-            </h1>
+            </Link>
             <p className="text-xs sm:text-sm text-[#666666]" style={{ fontFamily: 'Inter, sans-serif' }}>
               Temukan potensi diri dan wujudkan mimpi langkah demi langkah.
             </p>
@@ -2199,19 +2155,19 @@ return (
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto px-4 sm:px-6 md:px-8 py-12 md:py-16 pb-24 max-w-3xl relative z-10">
-        <div className="text-center mb-10 animate-fade-in">
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-[#2D2D2D] mb-3" style={{ fontFamily: 'Inter, sans-serif' }}>
+      <main id="main-content" className="container mx-auto px-4 sm:px-6 md:px-8 py-12 md:py-16 pb-24 max-w-3xl relative z-10">
+        <div className="text-center mb-10">
+          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-[#2D2D2D] mb-3" style={{ fontFamily: 'Inter, sans-serif' }}>
             Siap Temukan <span className="bg-gradient-to-r from-[#FF4D6D] to-[#FF6B8A] bg-clip-text text-transparent">Cita-Citamu?</span>
-          </h2>
+          </h1>
           <p className="text-base md:text-lg text-[#666666] font-medium flex items-center justify-center gap-2" style={{ fontFamily: 'Inter, sans-serif' }}>
             <span>Pilih karakter kerenmu dan ketik namamu untuk menyapa mereka!</span>
-            <span className="text-2xl" suppressHydrationWarning>✋</span>
+            <span className="text-2xl" aria-hidden="true" suppressHydrationWarning>✋</span>
           </p>
         </div>
 
         {/* Form Card */}
-        <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-8 md:p-10 animate-scale-in">
+        <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-8 md:p-10">
           <form onSubmit={handleSubmit} className="space-y-8">
             {/* Opsi Suara: Hidupkan / Matikan */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pb-6 border-b border-gray-100">
@@ -2219,44 +2175,47 @@ return (
               <div className="flex rounded-xl overflow-hidden border-2 border-gray-200 bg-gray-50 p-1">
                 <button
                   type="button"
+                  aria-pressed={soundEnabled}
                   onClick={() => { setSoundEnabled(true); try { localStorage.setItem('kuisSoundEnabled', '1'); } catch (_) {} }}
-                  className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${soundEnabled ? 'bg-[#FF4D6D] text-white shadow' : 'text-[#666666] hover:bg-gray-100'}`}
+                  className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${soundEnabled ? 'bg-[#E11D48] text-white shadow' : 'text-[#555555] hover:bg-gray-100'}`}
                   style={{ fontFamily: 'Inter, sans-serif' }}
                 >
-                  🔊 Hidupkan Suara
+                  <span aria-hidden="true">🔊 </span>Hidupkan Suara
                 </button>
                 <button
                   type="button"
+                  aria-pressed={!soundEnabled}
                   onClick={() => { setSoundEnabled(false); try { localStorage.setItem('kuisSoundEnabled', '0'); } catch (_) {} }}
-                  className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${!soundEnabled ? 'bg-gray-300 text-gray-700 shadow' : 'text-[#666666] hover:bg-gray-100'}`}
+                  className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${!soundEnabled ? 'bg-gray-300 text-gray-800 shadow' : 'text-[#555555] hover:bg-gray-100'}`}
                   style={{ fontFamily: 'Inter, sans-serif' }}
                 >
-                  🔇 Matikan Suara
+                  <span aria-hidden="true">🔇 </span>Matikan Suara
                 </button>
               </div>
             </div>
 
             {/* Pilih Karakter Kamu */}
             <div>
-              <h3 className="text-center text-base md:text-lg font-bold text-[#2D2D2D] mb-6" style={{ fontFamily: 'Inter, sans-serif' }}>
+              <h2 className="text-center text-base md:text-lg font-bold text-[#2D2D2D] mb-6" style={{ fontFamily: 'Inter, sans-serif' }}>
                 Pilih Karakter Kamu
-              </h3>
+              </h2>
               <div className="grid grid-cols-3 sm:grid-cols-6 gap-4 justify-items-center">
                 {characters.map((char, index) => (
                   <button
                     key={index}
                     type="button"
+                    aria-pressed={karakter === char.label}
                     onClick={() => setKarakter(char.label)}
-                    className={`flex flex-col items-center transition-all duration-300 ${karakter === char.label
+                    className={`group flex flex-col items-center transition-all duration-300 ${karakter === char.label
                       ? "scale-110"
-                      : "hover:scale-105 opacity-70 hover:opacity-100"
+                      : "hover:scale-105"
                       }`}
                   >
-                    <div className={`w-16 h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br ${char.bgColor} flex items-center justify-center text-3xl md:text-4xl shadow-md transition-all ${karakter === char.label ? `ring-4 ${char.ringColor} shadow-lg` : ""
+                    <div className={`w-16 h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br ${char.bgColor} flex items-center justify-center text-3xl md:text-4xl shadow-md transition-all ${karakter === char.label ? `ring-4 ${char.ringColor} shadow-lg` : "opacity-80 group-hover:opacity-100"
                       }`}>
-                      <span suppressHydrationWarning>{char.emoji}</span>
+                      <span aria-hidden="true" suppressHydrationWarning>{char.emoji}</span>
                     </div>
-                    <span className={`text-xs md:text-sm font-semibold mt-2 ${karakter === char.label ? "text-[#FF4D6D]" : "text-[#666666]"
+                    <span className={`text-xs md:text-sm font-semibold mt-2 ${karakter === char.label ? "text-[#E11D48]" : "text-[#4B5563]"
                       }`} style={{ fontFamily: 'Inter, sans-serif' }}>
                       {char.label}
                     </span>
@@ -2267,12 +2226,14 @@ return (
 
             {/* Nama Input */}
             <div>
-              <h3 className="text-center text-base md:text-lg font-bold text-[#2D2D2D] mb-4" style={{ fontFamily: 'Inter, sans-serif' }}>
-                Siapa Nama Lengkapmu?
-              </h3>
+              <h2 className="text-center text-base md:text-lg font-bold text-[#2D2D2D] mb-4" style={{ fontFamily: 'Inter, sans-serif' }}>
+                <label htmlFor="nama">Siapa Nama Lengkapmu?</label>
+              </h2>
               <input
                 type="text"
                 id="nama"
+                name="nama"
+                autoComplete="name"
                 value={nama}
                 onChange={(e) => {
                   const value = e.target.value;
@@ -2292,7 +2253,7 @@ return (
                   Sisa karakter: {255 - nama.length}
                 </p>
               )}
-              <p className="text-xs md:text-sm text-[#999999] text-center mt-3 italic" style={{ fontFamily: 'Inter, sans-serif' }}>
+              <p className="text-xs md:text-sm text-[#595959] text-center mt-3 italic" style={{ fontFamily: 'Inter, sans-serif' }}>
                 Karaktermu akan melambai jika kamu mulai mengetes!
               </p>
             </div>

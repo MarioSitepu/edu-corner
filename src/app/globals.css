@@ -8,21 +8,28 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+}
+
+/* Aksesibilitas fokus (WCAG 2.4.7 & 2.4.11) */
+:focus-visible {
+  outline: 2px solid #E11D48;
+  outline-offset: 2px;
+}
+
+:focus,
+:target,
+section[id],
+main[id] {
+  scroll-margin-top: 88px;
+  scroll-margin-bottom: 64px;
 }
 
 /* Custom backdrop blur untuk nav */
@@ -112,29 +119,31 @@ body {
   }
 }
 
-/* Utility Classes */
-.animate-fade-in {
-  animation: fadeIn 0.5s ease-out;
-}
+/* Utility Classes - opt in hanya saat prefers-reduced-motion: no-preference */
+@media (prefers-reduced-motion: no-preference) {
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease-out;
+  }
 
-.animate-slide-in-right {
-  animation: slideInRight 0.5s ease-out;
-}
+  .animate-slide-in-right {
+    animation: slideInRight 0.5s ease-out;
+  }
 
-.animate-slide-in-left {
-  animation: slideInLeft 0.5s ease-out;
-}
+  .animate-slide-in-left {
+    animation: slideInLeft 0.5s ease-out;
+  }
 
-.animate-scale-in {
-  animation: scaleIn 0.4s ease-out;
-}
+  .animate-scale-in {
+    animation: scaleIn 0.4s ease-out;
+  }
 
-.animate-bounce-slow {
-  animation: bounce 1s ease-in-out infinite;
-}
+  .animate-bounce-slow {
+    animation: bounce 1s ease-in-out infinite;
+  }
 
-.animate-pulse-slow {
-  animation: pulse 2s ease-in-out infinite;
+  .animate-pulse-slow {
+    animation: pulse 2s ease-in-out infinite;
+  }
 }
 
 /* Smooth Transitions */
@@ -162,8 +171,10 @@ body {
   }
 }
 
-.animate-glow {
-  animation: glow 2s ease-in-out infinite;
+@media (prefers-reduced-motion: no-preference) {
+  .animate-glow {
+    animation: glow 2s ease-in-out infinite;
+  }
 }
 
 /* Float Animation */
@@ -176,8 +187,10 @@ body {
   }
 }
 
-.animate-float {
-  animation: float 3s ease-in-out infinite;
+@media (prefers-reduced-motion: no-preference) {
+  .animate-float {
+    animation: float 3s ease-in-out infinite;
+  }
 }
 
 /* Shimmer Animation untuk Progress Bar */
@@ -190,8 +203,10 @@ body {
   }
 }
 
-.animate-shimmer {
-  animation: shimmer 2s ease-in-out infinite;
+@media (prefers-reduced-motion: no-preference) {
+  .animate-shimmer {
+    animation: shimmer 2s ease-in-out infinite;
+  }
 }
 
 /* Fade In Up Animation */
@@ -206,8 +221,10 @@ body {
   }
 }
 
-.animate-fade-in-up {
-  animation: fadeInUp 0.6s ease-out forwards;
+@media (prefers-reduced-motion: no-preference) {
+  .animate-fade-in-up {
+    animation: fadeInUp 0.6s ease-out forwards;
+  }
 }
 
 /* Bounce In Animation */
@@ -228,8 +245,10 @@ body {
   }
 }
 
-.animate-bounce-in {
-  animation: bounceIn 0.8s ease-out forwards;
+@media (prefers-reduced-motion: no-preference) {
+  .animate-bounce-in {
+    animation: bounceIn 0.8s ease-out forwards;
+  }
 }
 
 /* Pulse Glow Animation */
@@ -242,8 +261,10 @@ body {
   }
 }
 
-.animate-pulse-glow {
-  animation: pulseGlow 2s ease-in-out infinite;
+@media (prefers-reduced-motion: no-preference) {
+  .animate-pulse-glow {
+    animation: pulseGlow 2s ease-in-out infinite;
+  }
 }
 
 /* Slide In From Left Animation */
@@ -258,8 +279,10 @@ body {
   }
 }
 
-.animate-slide-in-left-card {
-  animation: slideInFromLeft 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+@media (prefers-reduced-motion: no-preference) {
+  .animate-slide-in-left-card {
+    animation: slideInFromLeft 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
 }
 
 /* Slide In From Right Animation */
@@ -274,8 +297,10 @@ body {
   }
 }
 
-.animate-slide-in-right-card {
-  animation: slideInFromRight 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+@media (prefers-reduced-motion: no-preference) {
+  .animate-slide-in-right-card {
+    animation: slideInFromRight 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
 }
 
 /* Scale In dengan Bounce */
@@ -296,8 +321,10 @@ body {
   }
 }
 
-.animate-scale-in-bounce {
-  animation: scaleInBounce 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+@media (prefers-reduced-motion: no-preference) {
+  .animate-scale-in-bounce {
+    animation: scaleInBounce 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
 }
 
 /* Fade In dengan Rotate */
@@ -312,8 +339,10 @@ body {
   }
 }
 
-.animate-fade-in-rotate {
-  animation: fadeInRotate 0.6s ease-out forwards;
+@media (prefers-reduced-motion: no-preference) {
+  .animate-fade-in-rotate {
+    animation: fadeInRotate 0.6s ease-out forwards;
+  }
 }
 
 /* Hide scrollbar untuk carousel di desktop */

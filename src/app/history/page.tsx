@@ -1,230 +1,190 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import SiteFooter from "@/components/SiteFooter";
+import SiteHeader from "@/components/SiteHeader";
+import {
+  clearLocalHistory,
+  getLocalHistory,
+  type LocalHistoryEntry,
+} from "@/lib/local-history";
+import { getProfessionByName } from "@/lib/professions";
 
-interface HistoryItem {
-  id: number;
-  nama: string;
-  cita_cita: string;
-  kelas?: string;
-  created_at: string;
+function formatDate(dateString: string) {
+  const date = new Date(dateString);
+  return date.toLocaleDateString("id-ID", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 export default function HistoryPage() {
-  const [history, setHistory] = useState<HistoryItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [history, setHistory] = useState<LocalHistoryEntry[]>([]);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    fetchHistory();
+    setHistory(getLocalHistory());
+    setLoaded(true);
   }, []);
 
-  const fetchHistory = async () => {
-    try {
-      setLoading(true);
-      setError("");
-      const response = await fetch("/api/data");
-      
-      const result = await response.json();
-
-      if (!response.ok) {
-        // Jika response tidak OK, gunakan error dari result jika ada
-        throw new Error(result.error || `HTTP error! status: ${response.status}`);
-      }
-
-      if (result.success) {
-        setHistory(result.data || []);
-        setError("");
-      } else {
-        setError(result.error || "Gagal mengambil data history");
-      }
-    } catch (err: any) {
-      console.error("Error fetching history:", err);
-      const errorMessage = err.message || "Gagal mengambil data history";
-      
-      // Tampilkan pesan error yang lebih informatif
-      if (errorMessage.includes('DATABASE_URL') || errorMessage.includes('konfigurasi')) {
-        setError("Konfigurasi database tidak ditemukan. Silakan cek file .env.local");
-      } else if (errorMessage.includes('does not exist') || errorMessage.includes('relation')) {
-        setError("Tabel database belum dibuat. Silakan coba lagi dalam beberapa saat.");
-      } else {
-        setError(errorMessage);
-      }
-    } finally {
-      setLoading(false);
+  const handleClear = () => {
+    if (window.confirm("Hapus semua riwayat kuis yang tersimpan di perangkat ini?")) {
+      clearLocalHistory();
+      setHistory([]);
     }
   };
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString("id-ID", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
-
   return (
-    <div className="min-h-screen bg-[#FFF5F5] py-12 px-4 animate-fade-in">
-      <div className="max-w-5xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-8 animate-slide-in-right">
-          <h1 className="text-4xl md:text-5xl font-bold text-[#2D2D2D] mb-4">
-            Cek Petualanganmu
-          </h1>
-          <p className="text-lg text-[#4A4A4A]">
-            Lihat semua hasil tes cita-cita yang pernah kamu lakukan
-          </p>
-        </div>
+    <div className="min-h-screen bg-gradient-to-br from-[#FFF0F3] via-[#FFF5F7] to-[#FFF0F3] flex flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-[#E11D48] focus:text-white focus:font-semibold focus:px-4 focus:py-2.5 focus:rounded-xl focus:shadow-lg"
+      >
+        Lewati ke konten utama
+      </a>
 
-        {/* Back Button */}
-        <div className="mb-6">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-[#4A4A4A] hover:text-[#2D2D2D] font-medium transition-colors"
-          >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M19 12H5M5 12L12 19M5 12L12 5"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            Kembali ke Beranda
-          </Link>
-        </div>
+      <SiteHeader currentPath="/history" />
 
-        {/* Content */}
-        {loading ? (
-          <div className="bg-white rounded-2xl shadow-xl p-12 text-center">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#FF69B4]"></div>
-            <p className="mt-4 text-[#4A4A4A]">Memuat data...</p>
+      <main id="main-content" className="flex-1 py-10 sm:py-12 px-4 sm:px-6">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-8">
+            <h1 className="text-3xl sm:text-4xl font-bold text-[#111827] mb-3">
+              Riwayat Hasil Kuis Kamu
+            </h1>
+            <p className="text-base sm:text-lg text-[#4B5563] max-w-2xl mx-auto">
+              Demi privasi siswa, riwayat di bawah ini hanya disimpan di browser
+              perangkat ini dan tidak menampilkan hasil milik pengguna lain.
+            </p>
           </div>
-        ) : error ? (
-          <div className="bg-white rounded-2xl shadow-xl p-8 text-center animate-fade-in">
-            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg
-                width="32"
-                height="32"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                className="text-red-500"
-              >
-                <path
-                  d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM13 17H11V15H13V17ZM13 13H11V7H13V13Z"
-                  fill="currentColor"
-                />
-              </svg>
-            </div>
-            <h2 className="text-xl font-bold text-[#2D2D2D] mb-2">Terjadi Kesalahan</h2>
-            <p className="text-red-500 mb-6 text-sm">{error}</p>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-[#4B5563] hover:text-[#E11D48] py-2"
+            >
+              <span aria-hidden="true">←</span>
+              <span>Kembali ke Beranda</span>
+            </Link>
+
+            {loaded && history.length > 0 ? (
               <button
-                onClick={fetchHistory}
-                className="bg-[#FF69B4] hover:bg-[#FF5BA3] text-white font-semibold px-6 py-3 rounded-lg transition-all transform hover:scale-105"
+                type="button"
+                onClick={handleClear}
+                className="text-sm font-semibold text-[#BE123C] hover:bg-[#FFE4E9] border border-[#FFD4E5] px-4 py-2 rounded-xl transition-colors"
               >
-                Coba Lagi
+                Hapus Riwayat Perangkat Ini
               </button>
+            ) : null}
+          </div>
+
+          {!loaded ? (
+            <div className="bg-white rounded-2xl shadow-sm border border-[#FCE7F3] p-12 text-center">
+              <p className="text-[#4B5563]">Memuat riwayat...</p>
+            </div>
+          ) : history.length === 0 ? (
+            <div className="bg-white rounded-3xl shadow-sm border border-[#FCE7F3] p-10 sm:p-12 text-center">
+              <h2 className="text-2xl font-bold text-[#111827] mb-3">
+                Belum Ada Riwayat di Perangkat Ini
+              </h2>
+              <p className="text-[#4B5563] mb-6 max-w-md mx-auto">
+                Selesaikan kuis cita-cita 32 soal untuk melihat hasil kepribadian MBTI
+                dan 3 rekomendasi profesimu di sini.
+              </p>
               <Link
-                href="/"
-                className="bg-gray-200 hover:bg-gray-300 text-[#2D2D2D] font-semibold px-6 py-3 rounded-lg transition-all text-center"
+                href="/kuis"
+                className="inline-flex items-center justify-center bg-gradient-to-r from-[#E11D48] to-[#FF4D6D] hover:opacity-95 text-white font-bold px-8 py-3.5 rounded-2xl shadow-md transition-all"
               >
-                Kembali ke Beranda
+                Mulai Kuis Cita-Cita
               </Link>
             </div>
-          </div>
-        ) : history.length === 0 ? (
-          <div className="bg-white rounded-2xl shadow-xl p-12 text-center">
-            <div className="w-24 h-24 bg-[#FFB6C1] rounded-full flex items-center justify-center mx-auto mb-6">
-              <svg
-                width="48"
-                height="48"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                className="text-[#FF69B4]"
-              >
-                <path
-                  d="M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3ZM19 19H5V5H19V19ZM17 12H7V10H17V12ZM15 16H7V14H15V16ZM17 8H7V6H17V8Z"
-                  fill="currentColor"
-                />
-              </svg>
-            </div>
-            <h2 className="text-2xl font-bold text-[#2D2D2D] mb-4">Belum Ada History</h2>
-            <p className="text-[#4A4A4A] mb-6">
-              Mulai petualanganmu dengan mengikuti tes cita-cita!
-            </p>
-            <Link
-              href="/kuis"
-              className="inline-block bg-[#FF69B4] hover:bg-[#FF5BA3] text-white font-semibold px-8 py-3 rounded-lg transition-all"
-            >
-              Mulai Tes Sekarang
-            </Link>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {history.map((item, index) => (
-              <div
-                key={item.id}
-                className="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition-all animate-fade-in hover-lift"
-                style={{ animationDelay: `${index * 0.1}s` }}
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-2">
-                      <div className="w-10 h-10 bg-[#FFB6C1] rounded-full flex items-center justify-center font-bold text-[#FF69B4] text-lg">
-                        {index + 1}
-                      </div>
-                      <div>
-                        <h3 className="text-xl font-bold text-[#2D2D2D]">{item.nama}</h3>
-                        {item.kelas && (
-                          <p className="text-sm text-[#4A4A4A]">Kelas {item.kelas}</p>
-                        )}
-                      </div>
-                    </div>
-                    <div className="ml-13 mt-3">
-                      <p className="text-sm font-semibold text-[#6B6B6B] uppercase tracking-wide mb-1">
-                        Cita-Cita
+          ) : (
+            <div className="space-y-4">
+              {history.map((item) => (
+                <article
+                  key={item.id}
+                  className="bg-white rounded-2xl shadow-sm border border-[#FCE7F3] p-6"
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 pb-4 border-b border-[#FFF0F3]">
+                    <div>
+                      <h2 className="text-xl font-bold text-[#111827]">{item.nama}</h2>
+                      <p className="text-sm text-[#4B5563] mt-0.5">
+                        Karakter: <strong className="text-[#111827]">{item.karakter}</strong>
+                        {item.mbtiCode ? (
+                          <>
+                            {" · "}MBTI:{" "}
+                            <strong className="text-[#BE123C]">{item.mbtiCode}</strong>
+                          </>
+                        ) : null}
                       </p>
-                      <p className="text-2xl font-bold text-[#2D2D2D]">{item.cita_cita}</p>
                     </div>
+                    <time
+                      dateTime={item.createdAt}
+                      className="text-xs sm:text-sm text-[#555555] shrink-0"
+                    >
+                      {formatDate(item.createdAt)}
+                    </time>
                   </div>
-                  <div className="text-right">
-                    <p className="text-xs text-[#6B6B6B] mb-1">Tanggal Tes</p>
-                    <p className="text-sm font-medium text-[#4A4A4A]">
-                      {formatDate(item.created_at)}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
 
-        {/* CTA Button */}
-        {history.length > 0 && (
-          <div className="mt-8 text-center">
-            <Link
-              href="/kuis"
-              className="inline-block bg-[#FF69B4] hover:bg-[#FF5BA3] text-white font-semibold px-8 py-4 rounded-lg transition-all shadow-lg hover:shadow-xl"
-            >
-              Coba Tes Lagi
+                  {item.topCareers.length > 0 ? (
+                    <div className="mt-4">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-[#555555] mb-2.5">
+                        Rekomendasi Profesi
+                      </p>
+                      <ul className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        {item.topCareers.map((career) => {
+                          const matched = getProfessionByName(career.name);
+                          const content = (
+                            <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#FFF5F7] border border-[#FFE4E9] hover:border-[#FF4D6D] transition-colors">
+                              <span className="text-sm font-semibold text-[#111827]">
+                                {career.position}. {career.name}
+                              </span>
+                              <span className="text-xs font-bold text-[#BE123C] shrink-0">
+                                {career.matchPercent}%
+                              </span>
+                            </div>
+                          );
+                          return (
+                            <li key={`${item.id}-${career.position}`}>
+                              {matched ? (
+                                <Link href={`/profesi/${matched.slug}`}>{content}</Link>
+                              ) : (
+                                content
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  ) : null}
+                </article>
+              ))}
+
+              <div className="pt-4 text-center">
+                <Link
+                  href="/kuis"
+                  className="inline-flex items-center justify-center bg-gradient-to-r from-[#E11D48] to-[#FF4D6D] hover:opacity-95 text-white font-bold px-8 py-4 rounded-2xl shadow-md transition-all"
+                >
+                  Coba Kuis Lagi
+                </Link>
+              </div>
+            </div>
+          )}
+
+          <p className="text-xs text-center text-[#555555] mt-8">
+            Ingin tahu bagaimana data kuis dikelola? Baca{" "}
+            <Link href="/kebijakan-privasi" className="text-[#BE123C] underline font-medium">
+              Kebijakan Privasi
             </Link>
-          </div>
-        )}
-      </div>
+            .
+          </p>
+        </div>
+      </main>
+
+      <SiteFooter />
     </div>
   );
 }

@@ -1,14 +1,14 @@
-// Component untuk Structured Data (JSON-LD) untuk SEO
-
 interface StructuredDataProps {
-  data: object;
+  data: Record<string, unknown>;
 }
 
 export default function StructuredData({ data }: StructuredDataProps) {
+  const jsonLd = JSON.stringify(data).replace(/</g, "\\u003c");
+
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{ __html: jsonLd }}
     />
   );
 }

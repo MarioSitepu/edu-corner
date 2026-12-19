@@ -1,64 +1,61 @@
-import { Metadata } from 'next';
+import type { Metadata } from "next";
+import {
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_PATH,
+  OG_IMAGE_WIDTH,
+  SITE_FULL_NAME,
+  SITE_LOCALE,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/site";
 
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://educorner.my.id';
+const HISTORY_TITLE = "Riwayat Hasil Kuis Cita-Cita";
+const HISTORY_DESCRIPTION =
+  "Lihat kembali riwayat hasil tes cita-cita dan rekomendasi profesi yang pernah kamu selesaikan di EduCorner: SahabatMimpi.";
 
 export const metadata: Metadata = {
-  title: 'History Cita-Cita - Lihat Riwayat Hasil Tes',
-  description: 'Lihat riwayat hasil tes cita-cita Anda. Akses kembali hasil kuis dan penjelasan profesi yang telah Anda ikuti sebelumnya. Dashboard lengkap untuk melacak perkembangan cita-cita Anda.',
-  keywords: [
-    'history cita-cita',
-    'riwayat tes',
-    'hasil kuis cita-cita',
-    'riwayat profesi',
-    'dashboard cita-cita',
-    'hasil tes sebelumnya',
-    'tracking cita-cita',
-    'riwayat karir siswa'
-  ],
+  title: HISTORY_TITLE,
+  description: HISTORY_DESCRIPTION,
+  alternates: {
+    canonical: "/history",
+  },
   openGraph: {
-    title: 'History Cita-Cita - Lihat Riwayat Hasil Tes | EduCorner: SahabatMimpi',
-    description: 'Lihat riwayat hasil tes cita-cita Anda. Akses kembali hasil kuis dan penjelasan profesi yang telah Anda ikuti sebelumnya.',
-    url: `${baseUrl}/history`,
-    type: 'website',
-    locale: 'id_ID',
-    siteName: 'EduCorner: SahabatMimpi',
+    title: `${HISTORY_TITLE} | ${SITE_NAME}`,
+    description: HISTORY_DESCRIPTION,
+    url: `${SITE_URL}/history`,
+    type: "website",
+    locale: SITE_LOCALE,
+    siteName: SITE_FULL_NAME,
     images: [
       {
-        url: `${baseUrl}/logo.webp`,
-        width: 1200,
-        height: 630,
-        alt: 'History Cita-Cita - EduCorner: SahabatMimpi',
-        type: 'image/webp',
+        url: OG_IMAGE_PATH,
+        width: OG_IMAGE_WIDTH,
+        height: OG_IMAGE_HEIGHT,
+        alt: `${HISTORY_TITLE} - ${SITE_FULL_NAME}`,
+        type: "image/png",
       },
     ],
   },
   twitter: {
-    card: 'summary_large_image',
-    title: 'History Cita-Cita - Lihat Riwayat Hasil Tes',
-    description: 'Lihat riwayat hasil tes cita-cita Anda. Akses kembali hasil kuis dan penjelasan profesi yang telah Anda ikuti sebelumnya.',
+    card: "summary_large_image",
+    title: `${HISTORY_TITLE} | ${SITE_NAME}`,
+    description: HISTORY_DESCRIPTION,
     images: [
       {
-        url: `${baseUrl}/logo.webp`,
-        alt: 'History Cita-Cita - EduCorner: SahabatMimpi',
-      }
+        url: OG_IMAGE_PATH,
+        alt: `${HISTORY_TITLE} - ${SITE_FULL_NAME}`,
+      },
     ],
-    creator: '@educorner',
-  },
-  alternates: {
-    canonical: `${baseUrl}/history`,
-    languages: {
-      'id-ID': `${baseUrl}/history`,
-    },
   },
   robots: {
-    index: false, // History page biasanya tidak perlu di-index karena berisi data personal
+    index: false,
     follow: true,
     googleBot: {
       index: false,
       follow: true,
     },
   },
-  category: 'education',
+  category: "education",
 };
 
 export default function HistoryLayout({
